@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "title": "Daedalus Labs",
+  "description": "A trading systems monorepo for reproducible research, Rust backtesting, machine learning experiments, and eventual live trading infrastructure.",
+  "tags": [
+    "Rust",
+    "Python",
+    "Trading",
+    "Backtesting",
+    "Machine Learning"
+  ],
+  "featured": true,
+  "order": 70,
+  "links": {
+    "repo": "https://github.com/jstEagle/daedalus-labs"
+  },
+  "images": []
+}
