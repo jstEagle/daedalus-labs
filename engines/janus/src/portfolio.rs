@@ -461,7 +461,10 @@ mod tests {
             low: Price(100.0),
             close: Price(100.0),
             volume: Quantity(1.0),
+            quote_volume: None,
             trades: Some(1),
+            taker_buy_base_volume: None,
+            taker_buy_quote_volume: None,
             quality: DataQuality::clean(),
         }));
         portfolio.apply_fill(

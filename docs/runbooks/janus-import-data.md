@@ -36,3 +36,36 @@ cargo run -p janus -- import \
 
 Use `--strict` when a run should fail on flagged quality issues instead of
 continuing in forgiving mode.
+
+## Local Binance Spot Backfill
+
+The first local Binance spot backfill uses one-minute kline archives for:
+
+```text
+ADAUSDT, AVAXUSDT, BCHUSDT, BNBUSDT, BTCUSDT, DOGEUSDT, DOTUSDT,
+ETHUSDT, LINKUSDT, LTCUSDT, SOLUSDT, TRXUSDT, UNIUSDT, XLMUSDT, XRPUSDT
+```
+
+Raw ZIP archives and checksums are stored outside git under:
+
+```text
+data/raw/binance/spot/klines/1m/
+```
+
+Coverage:
+
+- monthly archives: `2021-05` through `2026-04`
+- daily archives: `2026-05-01` through `2026-05-21`
+- compressed raw size: about 1.43 GiB
+- uncompressed CSV size: about 5.21 GiB
+- rows: 39,888,149 one-minute candles
+
+The local catalog is generated at:
+
+```text
+data/raw/binance/spot/klines/1m/catalog.json
+```
+
+Binance spot kline archives use millisecond timestamps before 2025 and
+microsecond timestamps from 2025 onward. Janus normalizes Binance kline
+timestamps to milliseconds during import.

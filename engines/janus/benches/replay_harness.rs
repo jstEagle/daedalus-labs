@@ -23,7 +23,10 @@ fn main() {
                 low: Price(close - 1.0),
                 close: Price(close),
                 volume: Quantity(10.0),
+                quote_volume: None,
                 trades: Some(10),
+                taker_buy_base_volume: None,
+                taker_buy_quote_volume: None,
                 quality: DataQuality::clean(),
             })
         })
@@ -138,7 +141,10 @@ fn parallel_events() -> Vec<MarketEvent> {
                 low: Price(close - 1.0),
                 close: Price(close),
                 volume: Quantity(10.0),
+                quote_volume: None,
                 trades: Some(10),
+                taker_buy_base_volume: None,
+                taker_buy_quote_volume: None,
                 quality: DataQuality::clean(),
             }));
         }

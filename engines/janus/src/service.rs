@@ -12,7 +12,8 @@ use axum::{
         Path, State,
         ws::{Message, WebSocket, WebSocketUpgrade},
     },
-    response::IntoResponse,
+    http::StatusCode,
+    response::{Html, IntoResponse},
     routing::get,
 };
 use futures_util::{SinkExt, StreamExt as FuturesStreamExt};
@@ -61,6 +62,7 @@ fn router(state: AppState) -> Router {
         .route("/strategies", get(strategies))
         .route("/runs", get(list_runs).post(start_run))
         .route("/runs/{run_id}", get(get_run))
+        .route("/runs/{run_id}/report", get(get_run_report))
         .route("/ws", get(ws))
         .with_state(state)
 }
@@ -85,7 +87,32 @@ async fn get_run(State(state): State<AppState>, Path(run_id): Path<Uuid>) -> imp
     match runs.get(&run_id) {
         Some(report) => Ok(Json(report.clone())),
         None => Err((
-            axum::http::StatusCode::NOT_FOUND,
+            StatusCode::NOT_FOUND,
+            Json(ErrorBody {
+                error: format!("run not found: {run_id}"),
+            }),
+        )),
+    }
+}
+
+async fn get_run_report(
+    State(state): State<AppState>,
+    Path(run_id): Path<Uuid>,
+) -> impl IntoResponse {
+    let runs = state.runs.read().await;
+    match runs.get(&run_id) {
+        Some(report) => crate::report::render_report_html(report)
+            .map(Html)
+            .map_err(|error| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorBody {
+                        error: error.to_string(),
+                    }),
+                )
+            }),
+        None => Err((
+            StatusCode::NOT_FOUND,
             Json(ErrorBody {
                 error: format!("run not found: {run_id}"),
             }),
@@ -101,7 +128,7 @@ async fn start_run(
         Ok(report) => report,
         Err(error) => {
             return Err((
-                axum::http::StatusCode::BAD_REQUEST,
+                StatusCode::BAD_REQUEST,
                 Json(ErrorBody {
                     error: error.to_string(),
                 }),
@@ -170,7 +197,10 @@ mod tests {
             low: Price(100.0),
             close: Price(100.0),
             volume: Quantity(1.0),
+            quote_volume: None,
             trades: Some(1),
+            taker_buy_base_volume: None,
+            taker_buy_quote_volume: None,
             quality: DataQuality::clean(),
         })
     }
@@ -210,5 +240,58 @@ mod tests {
                 .expect("utf8")
                 .contains("ending_equity")
         );
+    }
+
+    #[tokio::test]
+    async fn service_renders_visual_report_for_run() {
+        let state = AppState {
+            runs: Arc::new(RwLock::new(BTreeMap::new())),
+            telemetry: broadcast::channel(8).0,
+        };
+        let app = router(state);
+        let payload = ServiceRunRequest {
+            request: RunRequest {
+                strategy: "buy_and_hold".to_owned(),
+                strategy_config: serde_json::json!({"quantity": 1.0}),
+                config: RunConfig::default(),
+            },
+            events: vec![event()],
+        };
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/runs")
+                    .header("content-type", "application/json")
+                    .body(Body::from(serde_json::to_vec(&payload).expect("payload")))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        let report: crate::engine::BacktestReport =
+            serde_json::from_slice(&body).expect("report JSON");
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri(format!("/runs/{}/report", report.run_id))
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        let html = std::str::from_utf8(&body).expect("utf8");
+        assert!(html.contains("Janus Visual Report"));
+        assert!(html.contains(&report.run_id.to_string()));
     }
 }

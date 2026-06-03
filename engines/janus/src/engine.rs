@@ -496,7 +496,10 @@ mod tests {
             low: Price(close),
             close: Price(close),
             volume: Quantity(1.0),
+            quote_volume: None,
             trades: Some(1),
+            taker_buy_base_volume: None,
+            taker_buy_quote_volume: None,
             quality: DataQuality::clean(),
         })
     }
@@ -516,7 +519,10 @@ mod tests {
             low: Price(close),
             close: Price(close),
             volume: Quantity(1.0),
+            quote_volume: None,
             trades: Some(1),
+            taker_buy_base_volume: None,
+            taker_buy_quote_volume: None,
             quality: DataQuality::clean(),
         })
     }

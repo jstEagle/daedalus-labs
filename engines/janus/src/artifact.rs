@@ -14,6 +14,7 @@ pub struct ArtifactSet {
     pub metrics: PathBuf,
     pub progress: PathBuf,
     pub equity_curve: PathBuf,
+    pub visual_report: PathBuf,
     pub fills: Option<PathBuf>,
     pub positions: Option<PathBuf>,
 }
@@ -24,6 +25,7 @@ pub struct ArtifactConfig {
     pub metrics: bool,
     pub progress: bool,
     pub equity_curve: bool,
+    pub visual_report: bool,
     pub fills: bool,
     pub positions: bool,
 }
@@ -36,6 +38,7 @@ impl ArtifactConfig {
             metrics: true,
             progress: true,
             equity_curve: true,
+            visual_report: true,
             fills: false,
             positions: false,
         }
@@ -90,6 +93,7 @@ pub fn write_artifacts_with_config(
     let metrics = output_dir.join("metrics.json");
     let progress = output_dir.join("progress.jsonl");
     let equity_curve = output_dir.join("equity_curve.csv");
+    let visual_report = output_dir.join("visual_report.html");
 
     if config.run_summary {
         write_json(&run_summary, report)?;
@@ -118,6 +122,9 @@ pub fn write_artifacts_with_config(
     if config.equity_curve {
         write_equity_curve(report, &equity_curve)?;
     }
+    if config.visual_report {
+        write_visual_report(report, &visual_report)?;
+    }
 
     let fills = if config.fills {
         let path = output_dir.join("fills.csv");
@@ -140,6 +147,7 @@ pub fn write_artifacts_with_config(
         metrics,
         progress,
         equity_curve,
+        visual_report,
         fills,
         positions,
     })
@@ -149,6 +157,12 @@ fn write_json(path: &Path, value: &impl Serialize) -> Result<(), ArtifactError> 
     let file = File::create(path)?;
     serde_json::to_writer_pretty(file, value)
         .map_err(|error| ArtifactError::Serde(error.to_string()))
+}
+
+fn write_visual_report(report: &BacktestReport, path: &Path) -> Result<(), ArtifactError> {
+    let html = crate::report::render_report_html(report)
+        .map_err(|error| ArtifactError::Serde(error.to_string()))?;
+    fs::write(path, html).map_err(ArtifactError::from)
 }
 
 fn write_progress(report: &BacktestReport, path: &Path) -> Result<(), ArtifactError> {
@@ -275,6 +289,7 @@ mod tests {
         assert!(artifacts.metrics.exists());
         assert!(artifacts.progress.exists());
         assert!(artifacts.equity_curve.exists());
+        assert!(artifacts.visual_report.exists());
         assert!(artifacts.fills.expect("fills").exists());
     }
 }

@@ -95,6 +95,8 @@ pub struct RunCommand {
     pub run_mode: CliRunMode,
     #[arg(long)]
     pub threads: Option<usize>,
+    #[arg(long, default_value_t = 10_000)]
+    pub telemetry_interval_events: usize,
 }
 
 #[derive(Clone, Debug, clap::Args)]
@@ -223,6 +225,7 @@ fn run_backtest(command: RunCommand) -> anyhow::Result<()> {
     };
     let run_config = RunConfig {
         run_mode,
+        telemetry_interval_events: command.telemetry_interval_events,
         ..RunConfig::default()
     };
     let request = RunRequest {

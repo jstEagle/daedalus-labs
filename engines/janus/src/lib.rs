@@ -23,6 +23,7 @@ pub mod executor;
 pub mod ingest;
 pub mod market;
 pub mod portfolio;
+pub mod report;
 pub mod service;
 pub mod strategy;
 pub mod telemetry;
@@ -44,5 +45,6 @@ pub use market::{
     Quantity, Side, Symbol, Timeframe, Timestamp,
 };
 pub use portfolio::{AccountConfig, AccountingKind, Fill, Portfolio, PositionSnapshot};
+pub use report::render_report_html;
 pub use strategy::{Decision, Strategy, StrategyDescriptor, StrategyRegistry, built_in_registry};
 pub use telemetry::{ProgressRecord, TelemetryFrame};

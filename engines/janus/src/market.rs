@@ -189,7 +189,10 @@ pub struct Candle {
     pub low: Price,
     pub close: Price,
     pub volume: Quantity,
+    pub quote_volume: Option<Quantity>,
     pub trades: Option<u64>,
+    pub taker_buy_base_volume: Option<Quantity>,
+    pub taker_buy_quote_volume: Option<Quantity>,
     pub quality: DataQuality,
 }
 

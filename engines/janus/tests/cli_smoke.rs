@@ -72,6 +72,11 @@ fn cli_import_inspect_run_and_summarize() {
     assert!(run_dir.join("run_summary.json").exists());
     assert!(run_dir.join("metrics.json").exists());
     assert!(run_dir.join("fills.csv").exists());
+    assert!(
+        fs::read_to_string(run_dir.join("visual_report.html"))
+            .expect("visual report")
+            .contains("Janus Visual Report")
+    );
 
     Command::cargo_bin("janus")
         .expect("janus bin")

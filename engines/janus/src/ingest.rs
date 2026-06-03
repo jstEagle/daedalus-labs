@@ -221,6 +221,25 @@ fn parse_binance_kline_record(
         Quantity::new(value)
             .ok_or_else(|| IngestError::InvalidRecord(format!("invalid quantity {value}")))
     };
+    let parse_optional_quantity = |index: usize| -> Result<Option<Quantity>, IngestError> {
+        record
+            .get(index)
+            .filter(|value| !value.trim().is_empty())
+            .map(|value| {
+                value
+                    .parse::<f64>()
+                    .map_err(|error| IngestError::InvalidRecord(error.to_string()))
+                    .and_then(quantity)
+            })
+            .transpose()
+    };
+    let normalize_binance_timestamp = |timestamp: i64| {
+        if timestamp >= 10_000_000_000_000 {
+            timestamp / 1000
+        } else {
+            timestamp
+        }
+    };
 
     Ok(Candle {
         instrument: Instrument::new(
@@ -229,18 +248,24 @@ fn parse_binance_kline_record(
             options.market_type,
         ),
         timeframe: options.timeframe,
-        open_time: Timestamp(parse_integer(0)?),
-        close_time: Timestamp(record.get(6).map_or(Ok(parse_integer(0)?), |value| {
-            value
-                .parse::<i64>()
-                .map_err(|error| IngestError::InvalidRecord(error.to_string()))
-        })?),
+        open_time: Timestamp(normalize_binance_timestamp(parse_integer(0)?)),
+        close_time: Timestamp(normalize_binance_timestamp(record.get(6).map_or(
+            Ok(parse_integer(0)?),
+            |value| {
+                value
+                    .parse::<i64>()
+                    .map_err(|error| IngestError::InvalidRecord(error.to_string()))
+            },
+        )?)),
         open: price(parse_decimal(1)?)?,
         high: price(parse_decimal(2)?)?,
         low: price(parse_decimal(3)?)?,
         close: price(parse_decimal(4)?)?,
         volume: quantity(parse_decimal(5)?)?,
+        quote_volume: parse_optional_quantity(7)?,
         trades: record.get(8).and_then(|value| value.parse::<u64>().ok()),
+        taker_buy_base_volume: parse_optional_quantity(9)?,
+        taker_buy_quote_volume: parse_optional_quantity(10)?,
         quality: DataQuality::clean(),
     })
 }
@@ -294,13 +319,42 @@ mod tests {
 
     #[test]
     fn parses_binance_kline_csv() {
-        let csv = b"1,100,110,90,105,10,59999,1000,20\n";
+        let csv = b"1,100,110,90,105,10,59999,1000,20,4,400,0\n";
         let events = load_csv(&csv[..], &options()).expect("csv");
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].timestamp(), Timestamp(1));
+        let crate::market::MarketEvent::Candle(candle) = &events[0] else {
+            panic!("expected candle");
+        };
+        assert_eq!(candle.quote_volume.expect("quote volume").0, 1000.0);
+        assert_eq!(
+            candle
+                .taker_buy_base_volume
+                .expect("taker buy base volume")
+                .0,
+            4.0
+        );
+        assert_eq!(
+            candle
+                .taker_buy_quote_volume
+                .expect("taker buy quote volume")
+                .0,
+            400.0
+        );
         let catalog = inspect_data(&events);
         assert_eq!(catalog.events, 1);
         assert_eq!(catalog.quality_issues, 0);
+    }
+
+    #[test]
+    fn normalizes_binance_microsecond_timestamps() {
+        let csv = b"1735689600000000,100,110,90,105,10,1735689659999999,1000,20,4,400,0\n";
+        let events = load_csv(&csv[..], &options()).expect("csv");
+        let crate::market::MarketEvent::Candle(candle) = &events[0] else {
+            panic!("expected candle");
+        };
+        assert_eq!(candle.open_time, Timestamp(1_735_689_600_000));
+        assert_eq!(candle.close_time, Timestamp(1_735_689_659_999));
     }
 
     #[test]

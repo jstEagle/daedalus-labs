@@ -103,6 +103,11 @@ venues publish the same shape of history.
   but the docs describe exchange-specific cache and candle behavior.
 - BitMEX exposes historical data through public archives and bucketed trade
   endpoints.
+- Hyperliquid has a strong live trading API, native testnet, funding-aware perp
+  data, and official S3 archives for L2 books, asset contexts, fills, trades,
+  blocks, and L1 transactions. Its API candles are capped to recent history, so
+  it should be treated as a separate perp/microstructure integration rather
+  than as a Binance-style bulk OHLCV source.
 
 These sources imply Janus needs source adapters plus a canonical internal data
 model with explicit data quality flags.

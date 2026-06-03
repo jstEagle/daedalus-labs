@@ -1,0 +1,64 @@
+{
+  "input": "data/cache/binance-spot-1d-2021-05_2026-05-15-symbols.jsonl",
+  "output_dir": "artifacts/janus/ml-daily-linear-crypto",
+  "model_output": "models/daily-linear-crypto-model.json",
+  "splits": {
+    "train_start": "2021-05-01",
+    "train_end": "2024-12-31",
+    "validation_start": "2025-01-01",
+    "validation_end": "2025-12-31",
+    "final_test_start": "2026-01-01",
+    "final_test_end": "2026-05-21"
+  },
+  "fee_bps": 10.0,
+  "target_annualized_return": 2.5,
+  "feature_lookbacks_days": [1, 3, 7, 14, 30, 60, 90, 120, 180, 270, 365, 540],
+  "moving_average_days": [30, 120, 365],
+  "btc_feature_lookbacks_days": [30, 120, 270, 365],
+  "btc_moving_average_days": [120, 365],
+  "training_horizons_days": [1, 3, 7, 14, 30, 60],
+  "labels": ["positive", "median", "top1", "top3"],
+  "robustness": {
+    "minimum_validation_active_days": 15,
+    "maximum_validation_drawdown": 0.95,
+    "minimum_stress_annualized_return": 0.0,
+    "dropout_feature_groups": [
+      [],
+      ["short_term_returns"],
+      ["long_term_returns"],
+      ["btc_features"],
+      ["symbol_features"],
+      ["short_term_returns", "symbol_features"]
+    ],
+    "fee_bps_stress": [10.0, 25.0, 50.0],
+    "signal_timeframe_days": [1, 3, 7],
+    "validation_periods": [
+      {
+        "name": "validation_full",
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      {
+        "name": "validation_first_half",
+        "start": "2025-01-01",
+        "end": "2025-06-30"
+      },
+      {
+        "name": "validation_second_half",
+        "start": "2025-07-01",
+        "end": "2025-12-31"
+      }
+    ]
+  },
+  "candidate_grid": {
+    "leverage": [1.0, 1.5, 2.0, 3.0, 5.0, 7.5, 10.0, 12.5, 15.0],
+    "top_k": [1, 2, 3],
+    "gates": ["btc120", "btc365", "none"],
+    "threshold_quantiles": [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.975],
+    "rebalance_days": [1, 3, 7, 14]
+  },
+  "selection": {
+    "mode": "robust_validation_search",
+    "max_reported_candidates": 10
+  }
+}
