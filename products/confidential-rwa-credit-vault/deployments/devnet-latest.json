@@ -1,0 +1,30 @@
+{
+  "product": "VeilCredit",
+  "cluster": "devnet",
+  "rpcUrl": "https://solana-devnet.api.onfinality.io/public",
+  "commitment": "confirmed",
+  "payer": "D2scCuEMPh62yvkWteyKmuJHNuJdEubJSjfBWJFJLXwK",
+  "token2022Program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "rwaVaultProgram": "6m7yFVyMq1Wh7PzawMnn2cNivSdmL1yFuSX7kBjvRdoJ",
+  "confidentialTransferCaveat": "Installed @solana/spl-token package exposes the extension type but not a mint initializer helper.",
+  "mints": [
+    {
+      "trancheId": "senior",
+      "mint": "8D4uVtjP26JNgwF5DDsbN6oJf5gopxF3JmPGJkoWXiz2",
+      "signature": "xtHBaZP5t4RTf8hBPzDzreA2jpR7PJX4mUWXT7qSMy1VDX5dTcYVe1VgoswuHbFJiuEuNnspcgFEXgxMp3bkeEC",
+      "extensions": [
+        "DefaultAccountState",
+        "TransferFeeConfig"
+      ]
+    },
+    {
+      "trancheId": "junior",
+      "mint": "6PhXZZY6EJz3aWQXQpybqy7CmtHDsp6V2CgtZJsVfn6W",
+      "signature": "jqNTHDeJ47FUo5mk6NSprST9RdUs9W4npSPXdyqdkKgLYQJnqKTKs7afaqZ74iDoBykACKPPeroTyTu1VYDKzEa",
+      "extensions": [
+        "DefaultAccountState",
+        "TransferFeeConfig"
+      ]
+    }
+  ]
+}

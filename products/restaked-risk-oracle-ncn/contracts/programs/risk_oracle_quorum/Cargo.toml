@@ -1,0 +1,20 @@
+[package]
+name = "risk_oracle_quorum"
+version = "0.1.0"
+description = "SentryNet risk oracle quorum Anchor prototype"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "risk_oracle_quorum"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "1.0.2"

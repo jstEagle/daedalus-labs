@@ -1,0 +1,21 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+rwa_vault = "6m7yFVyMq1Wh7PzawMnn2cNivSdmL1yFuSX7kBjvRdoJ"
+
+[programs.localnet]
+rwa_vault = "6m7yFVyMq1Wh7PzawMnn2cNivSdmL1yFuSX7kBjvRdoJ"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test --manifest-path programs/rwa_vault/Cargo.toml"
+
+[hooks]

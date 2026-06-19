@@ -1,0 +1,14 @@
+{
+  "hyperevmTestnet": {
+    "id": 998,
+    "name": "HyperEVM Testnet",
+    "nativeCurrency": {
+      "name": "HYPE",
+      "symbol": "HYPE",
+      "decimals": 18
+    },
+    "rpcUrl": "https://rpcs.chain.link/hyperevm/testnet",
+    "explorerUrl": "https://explore-testnet.hyperpc.app/",
+    "hyperliquidFaucetUrl": "https://app.hyperliquid-testnet.xyz/drip"
+  }
+}

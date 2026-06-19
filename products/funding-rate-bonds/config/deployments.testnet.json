@@ -1,0 +1,9 @@
+{
+  "chainId": 998,
+  "basisVault": null,
+  "noteIssuer": null,
+  "fundingAdapter": null,
+  "collateral": null,
+  "defaultSeriesId": null,
+  "lastUpdated": null
+}

@@ -1,0 +1,19 @@
+{
+  "chainId": 998,
+  "name": "HyperEVM Testnet",
+  "currency": "HYPE",
+  "rpcUrl": "https://rpcs.chain.link/hyperevm/testnet",
+  "explorerUrl": "https://explore-testnet.hyperpc.app/",
+  "hyperliquidDripUrl": "https://app.hyperliquid-testnet.xyz/drip",
+  "defaultCovenant": {
+    "maxLeverageBps": 30000,
+    "maxSingleMarketExposureUsdc": "250000000000",
+    "minLiquidationBufferBps": 1500,
+    "maxDailyLossUsdc": "5000000000",
+    "maxSnapshotAgeSeconds": 120
+  },
+  "notes": [
+    "The official Hyperliquid testnet faucet requires a mainnet deposit with the same address before claiming 1,000 mock USDC.",
+    "Keep deployer private keys and explorer API keys in environment variables only."
+  ]
+}

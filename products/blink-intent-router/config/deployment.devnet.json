@@ -1,0 +1,12 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "settlementProgramId": "CgMNmExLkZznKC4i2CULvyVG9KgJWPAScGBeoxqAnGac",
+  "feeBps": 12,
+  "creatorFeeShareBps": 5000,
+  "quoteTtlSeconds": 75,
+  "priorityFeeMicroLamports": 1000,
+  "computeUnitLimit": 220000,
+  "deployedAt": null,
+  "signature": null
+}

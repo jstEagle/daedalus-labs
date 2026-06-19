@@ -1,0 +1,11 @@
+{
+  "hyperevmTestnet": {
+    "mockUsdc": "",
+    "riskPool": "",
+    "triggerAdapter": "",
+    "claimsController": "",
+    "policyManager": "",
+    "deployedAt": "",
+    "deployer": ""
+  }
+}

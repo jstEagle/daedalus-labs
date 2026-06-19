@@ -1,0 +1,13 @@
+{
+  "chainId": 998,
+  "name": "HyperEVM Testnet",
+  "currency": "HYPE",
+  "rpcUrl": "https://rpcs.chain.link/hyperevm/testnet",
+  "explorerUrl": "https://explore-testnet.hyperpc.app/",
+  "hyperliquidTestnetDripUrl": "https://app.hyperliquid-testnet.xyz/drip",
+  "defaultMarket": "ETH-PERP",
+  "defaultMaturityDays": 30,
+  "defaultCouponBps": 650,
+  "defaultReserveBps": 250,
+  "defaultSeriesCap": "100000000000"
+}

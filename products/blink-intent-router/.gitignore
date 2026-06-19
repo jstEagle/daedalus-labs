@@ -1,0 +1,7 @@
+.next/
+node_modules/
+tsconfig.tsbuildinfo
+
+contracts/.anchor/
+contracts/node_modules/
+contracts/target/

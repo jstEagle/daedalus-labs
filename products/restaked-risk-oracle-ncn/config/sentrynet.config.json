@@ -1,0 +1,95 @@
+{
+  "cluster": {
+    "name": "devnet",
+    "rpcUrl": "https://api.devnet.solana.com",
+    "explorerBaseUrl": "https://explorer.solana.com",
+    "explorerClusterQuery": "cluster=devnet"
+  },
+  "programs": {
+    "riskOracleQuorum": "87oRxQg25fMzRWxB8dYL5oJ6Uf63REqHojVovVdCkXDn",
+    "policyConsumerMock": "Policy11111111111111111111111111111111111111"
+  },
+  "deployment": {
+    "riskOracleQuorumDeployed": false,
+    "feedsInitialized": false,
+    "jitoNcnIntegrated": false,
+    "lastVerifiedAt": null,
+    "deployer": null,
+    "transactions": []
+  },
+  "quorum": {
+    "requiredVotes": 3,
+    "staleAfterSeconds": 300,
+    "challengeWindowSeconds": 180
+  },
+  "operators": [
+    {
+      "id": "op-atlas",
+      "label": "Atlas Risk",
+      "publicKey": "HN49ci1FeBVSydHT6TgvB6MaaziLPg4a47CFgXBcF7PZ",
+      "weight": 1
+    },
+    {
+      "id": "op-keystone",
+      "label": "Keystone Watch",
+      "publicKey": "4pH2aXSFbrCGsLN6Dp6xKZu9GUMEq7No1NW8bfiMfZwn",
+      "weight": 1
+    },
+    {
+      "id": "op-vector",
+      "label": "Vector Liquidations",
+      "publicKey": "2SVEmE8LxNmV4VAQQFfQcU7bMK5VAgESBm4uE5iVA2BG",
+      "weight": 1
+    },
+    {
+      "id": "op-nadir",
+      "label": "Nadir Reserves",
+      "publicKey": "AqSi5ebFtji5i2aVWzzfxNaR5DDzErDt1L8vV5HA1c6b",
+      "weight": 1
+    }
+  ],
+  "feeds": [
+    {
+      "id": "SOL-USDC-DIVERGENCE",
+      "name": "SOL/USDC Oracle-DEX Divergence",
+      "kind": "oracle_dex_divergence",
+      "protocol": "Pyth + Phoenix",
+      "unit": "bps",
+      "description": "Compares oracle price to executable DEX midprice and flags divergence that can poison lending or liquidation logic.",
+      "thresholds": {
+        "warn": 3,
+        "critical": 6
+      },
+      "policyAction": "raise collateral haircut",
+      "consumer": "Mock lending market"
+    },
+    {
+      "id": "LEND-BAD-DEBT",
+      "name": "Lending Bad Debt Estimate",
+      "kind": "bad_debt_estimate",
+      "protocol": "Mock lending adapter",
+      "unit": "pct",
+      "description": "Estimates account-level toxic debt after collateral haircuts and pending liquidations are applied.",
+      "thresholds": {
+        "warn": 2,
+        "critical": 5
+      },
+      "policyAction": "pause new borrows",
+      "consumer": "Borrow controller"
+    },
+    {
+      "id": "VAULT-RESERVE-FRESHNESS",
+      "name": "Vault Reserve Attestation Freshness",
+      "kind": "reserve_attestation",
+      "protocol": "Mock vault adapter",
+      "unit": "sec",
+      "description": "Tracks age of the latest reserve attestation and pauses deposits when reserve evidence is stale.",
+      "thresholds": {
+        "warn": 240,
+        "critical": 600
+      },
+      "policyAction": "pause deposits",
+      "consumer": "Vault deposit gate"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "symbol": "SOL-USD",
+    "baseAsset": "SOL",
+    "quoteAsset": "USDC",
+    "collateralMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "pythPriceFeedId": "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+    "pythPriceAccountDevnet": "J83w4HKfqDxXJdAxTq1HZsqPomfxy6wBDnULzGmD6Fkb",
+    "spotPrice": 146.25,
+    "quantityScale": 10000,
+    "priceScale": 10000,
+    "collateralDecimals": 6,
+    "oracleConfidenceBpsLimit": 60,
+    "staleAfterSlots": 24,
+    "validQuoteSlots": 8,
+    "strikes": [120, 130, 140, 150, 160, 170, 180],
+    "expiries": ["2026-06-26", "2026-07-03"]
+  }
+]

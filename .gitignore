@@ -3,6 +3,19 @@
 /.vscode/
 .DS_Store
 
+# JavaScript and browser-test artifacts
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+dist/
+**/dist/
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
+*.tsbuildinfo
+
 # Python and notebook artifacts
 __pycache__/
 *.py[cod]
@@ -21,4 +34,3 @@ venv/
 /data/cache/
 /models/
 /artifacts/
-

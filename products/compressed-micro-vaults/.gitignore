@@ -1,0 +1,18 @@
+node_modules/
+.next/
+playwright-report/
+test-results/
+coverage/
+tsconfig.tsbuildinfo
+
+# Generated Solana/Anchor build outputs and keypairs.
+contracts/target/
+contracts/.anchor/
+contracts/test-ledger/
+contracts/program-keypairs/
+
+# Local logs and environment.
+*.log
+.env
+.env.*
+!.env.example

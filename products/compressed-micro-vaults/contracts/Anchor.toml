@@ -1,0 +1,18 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+micro_vaults = "FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa"
+
+[programs.localnet]
+micro_vaults = "FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"

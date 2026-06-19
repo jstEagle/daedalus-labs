@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.anchor/
+target/
+test-ledger/
+*.log
+target/deploy/*-keypair.json
+.solana/*.json

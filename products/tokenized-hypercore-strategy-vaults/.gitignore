@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+cache
+broadcast
+coverage
+test-results
+lcov.info
+*.log
+*.tsbuildinfo
+.env
+.env.*

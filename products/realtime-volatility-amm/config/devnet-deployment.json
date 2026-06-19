@@ -1,0 +1,27 @@
+{
+  "cluster": "devnet",
+  "rpcEndpoint": "https://api.devnet.solana.com",
+  "configuredProgramId": "9zcL9sReX6LdN3k1i6WbuJ78q1Z97WMQEsyQLaFXs6HF",
+  "deployer": "DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq",
+  "deployedProgramConfirmed": false,
+  "lastSuccessfulBalanceCheck": {
+    "timestamp": "2026-06-19T08:15:00Z",
+    "balanceSol": 3.6369088,
+    "command": "solana balance DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq --url devnet"
+  },
+  "latestDeployAttempt": {
+    "timestamp": "2026-06-19T08:21:00Z",
+    "command": "solana program deploy --use-rpc --max-sign-attempts 1 --program-id target/deploy/volta_amm-keypair.json target/deploy/volta_amm.so --url devnet --output json",
+    "artifactSha256": "a28d3723191d86ffb8d31ba22aec79bd6cc641d8895b25c9b7e1bb692c5f17a8",
+    "result": "failed",
+    "error": "Data writes to account failed: Custom error: Max retries exceeded",
+    "intermediateBufferAccount": "7akhZ85pQbLmkzEQMSWjJY7TEXooTTbjE4dvS18wjkSe",
+    "transactionSignature": null
+  },
+  "latestRpcEvidence": {
+    "timestamp": "2026-06-19T08:23:00Z",
+    "officialDevnetGetBalance": "429 Connection rate limits exceeded",
+    "tatumDevnetGetBalance": "Method getBalance is available for paid plans only"
+  },
+  "nextUnblocker": "Retry deploy with a reliable Solana devnet RPC endpoint or after public RPC rate limits clear."
+}

@@ -1,0 +1,23 @@
+{
+  "appName": "PocketVault",
+  "cluster": "devnet",
+  "rpcUrl": "https://solana-devnet.api.onfinality.io/public",
+  "programId": "FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa",
+  "treasuryAuthority": "ReplaceWithDevnetTreasuryAuthority",
+  "deployment": {
+    "status": "not_deployed",
+    "programKeypairAddress": "FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa",
+    "programKeypairPath": "contracts/target/deploy/micro_vaults-keypair.json",
+    "lastDeploySignature": null
+  },
+  "stablecoinMint": "So11111111111111111111111111111111111111112",
+  "batchSettlementIntervalSeconds": 900,
+  "minimumDepositLamports": 10000,
+  "feeBps": 15,
+  "compression": {
+    "mode": "stub",
+    "bubblegumProgramId": "BGUMxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "merkleTreeAddress": null,
+    "zkCompressionApiBaseUrl": "https://devnet.zklightprotocol.com"
+  }
+}

@@ -1,0 +1,14 @@
+[profile.default]
+src = "contracts"
+out = "out"
+libs = []
+test = "test"
+script = "script"
+solc_version = "0.8.28"
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+
+[rpc_endpoints]
+hyperevm_testnet = "https://rpcs.chain.link/hyperevm/testnet"
+anvil = "http://127.0.0.1:8545"

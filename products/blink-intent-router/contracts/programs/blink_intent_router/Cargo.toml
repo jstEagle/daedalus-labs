@@ -1,0 +1,20 @@
+[package]
+name = "blink_intent_router"
+version = "0.1.0"
+description = "Settlement and route commitment prototype for Blink Intent Router"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "blink_intent_router"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+idl-build = ["anchor-lang/idl-build"]
+default = []
+
+[dependencies]
+anchor-lang = "1.0.2"
