@@ -1,19 +1,20 @@
 :root {
-  color-scheme: light;
-  --primary: #243b6b;
-  --accent: #16a085;
-  --secondary: #8e5cf7;
-  --background: #f6f7fa;
-  --surface: #ffffff;
-  --inset: #eef1f6;
-  --text: #172033;
-  --muted: #667085;
-  --border: #d7dde8;
-  --success: #0f8a5f;
-  --warning: #b7791f;
-  --danger: #d92d20;
-  --info: #2563eb;
-  --shadow: 0 12px 28px rgb(23 32 51 / 8%);
+  color-scheme: dark;
+  /* StrataCore — layered HyperCore strategy vaults, deep slate-teal + mint + violet */
+  --primary: #14b8a6;
+  --accent: #2dd4bf;
+  --secondary: #a78bfa;
+  --background: #0a0f11;
+  --surface: #0f1619;
+  --inset: #141d21;
+  --text: #e8eef0;
+  --muted: #93a2a7;
+  --border: #202b30;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --info: #60a5fa;
+  --shadow: 0 26px 60px -44px rgb(0 0 0 / 90%);
 }
 
 * {
@@ -22,13 +23,32 @@
 
 body {
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(880px 520px at 84% -10%, rgba(45, 212, 191, 0.12), transparent 58%),
+    radial-gradient(720px 460px at 6% 2%, rgba(167, 139, 250, 0.1), transparent 56%),
+    var(--background);
+  background-attachment: fixed;
   color: var(--text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.3);
+  color: #fff;
+}
+
+*::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
 }
 
 button,
@@ -70,13 +90,14 @@ button:disabled {
 
 .brand-mark {
   align-items: center;
-  background: var(--primary);
-  border-radius: 6px;
+  background: linear-gradient(150deg, #2dd4bf, #0d9488);
+  border-radius: 10px;
   display: grid;
   height: 38px;
   justify-items: center;
   padding: 8px;
   width: 38px;
+  box-shadow: 0 0 22px -5px rgba(45, 212, 191, 0.8);
 }
 
 .brand-mark span {
@@ -135,23 +156,23 @@ button:disabled {
 }
 
 .guardrail {
-  background: #f0fbf8;
-  border-color: #b9e6da;
-  color: #075f45;
+  background: rgba(45, 212, 191, 0.1);
+  border-color: rgba(45, 212, 191, 0.3);
+  color: #5eead4;
 }
 
 .status-open {
-  background: #eefaf5;
+  background: rgba(52, 211, 153, 0.12);
   color: var(--success);
 }
 
 .status-guarded {
-  background: #fff8e8;
+  background: rgba(251, 191, 36, 0.12);
   color: var(--warning);
 }
 
 .status-paused {
-  background: #fff1f0;
+  background: rgba(251, 113, 133, 0.12);
   color: var(--danger);
 }
 
@@ -172,10 +193,12 @@ button:disabled {
 }
 
 .primary-button {
-  background: var(--primary);
-  border: 1px solid var(--primary);
-  color: #ffffff;
+  background: linear-gradient(180deg, #2dd4bf, #0d9488);
+  border: 1px solid transparent;
+  color: #04201c;
+  font-weight: 700;
   padding: 0 14px;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.35), 0 12px 28px -14px rgba(45, 212, 191, 0.9);
 }
 
 .secondary-button,
@@ -216,7 +239,7 @@ button:disabled {
 }
 
 .hero-band {
-  background: linear-gradient(115deg, #ffffff 0%, #f3f7fb 54%, #edf7f3 100%);
+  background: linear-gradient(125deg, #101a1e, #0e1518 55%, #0c1614);
   border-bottom: 1px solid var(--border);
   display: grid;
   gap: 18px;
@@ -246,7 +269,7 @@ button:disabled {
 }
 
 .metric {
-  background: rgb(255 255 255 / 74%);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 14px;
@@ -315,6 +338,16 @@ button:disabled {
   display: grid;
   gap: 14px;
   padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.vault-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), transparent);
 }
 
 .vault-card-header {
@@ -466,22 +499,22 @@ button:disabled {
 }
 
 .callout {
-  background: #f7f4ff;
-  border: 1px solid #d9ccff;
+  background: rgba(167, 139, 250, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.3);
   border-radius: 6px;
-  color: #4d2ea5;
+  color: #c4b5fd;
   padding: 12px;
 }
 
 .success-callout {
-  background: #eefaf5;
-  border-color: #b9e6da;
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(45, 212, 191, 0.3);
   color: var(--success);
 }
 
 .error-callout {
-  background: #fff1f0;
-  border-color: #ffd0cc;
+  background: rgba(251, 113, 133, 0.12);
+  border-color: rgba(251, 113, 133, 0.3);
   color: var(--danger);
 }
 

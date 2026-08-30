@@ -1,8 +1,10 @@
 # PocketVault
 
-PocketVault is a Solana devnet micro-savings prototype for creating small named
-goal vaults with compressed receipt paths. The product keeps tiny balances
-visible and explicit while the pooled vault program handles goal accounting.
+PocketVault is a Solana devnet micro-savings product surface for creating small
+named goal vaults with compressed receipt paths. The app is a Next.js + React +
+Tailwind launch-candidate UI with shadcn-style local primitives, GSAP motion,
+wallet status, dashboard flows, compression explainer, runbook, and deployment
+status details.
 
 ## Local Commands
 
@@ -14,6 +16,7 @@ npm test
 npm run lint
 npm run build
 npm run test:e2e
+npm run devnet:balance
 ```
 
 Contract checks:
@@ -30,6 +33,10 @@ Non-secret app and chain config lives in
 `config/pocketvault.config.json`. Private deployer wallets and program keypairs
 must stay out of git and should be provided through local files or secret
 stores.
+
+Visual-system notes live in `brand.md`. Tailwind tokens and app-level CSS live
+in `src/app/styles.css`; local shadcn-style primitives live under
+`src/components/ui/`.
 
 Current devnet program identity:
 
@@ -55,11 +62,12 @@ Prerequisites:
 Steps:
 
 1. Fund the deployer with devnet SOL.
-2. Confirm the program keypair address matches `config.programId`.
-3. Run `npm run devnet:deploy`.
-4. Record the deployed program ID, deployer address, deploy signature, and any
+2. Confirm spendable deployer balance with `npm run devnet:balance`.
+3. Confirm the program keypair address matches `config.programId`.
+4. Run `npm run devnet:deploy`.
+5. Record the deployed program ID, deployer address, deploy signature, and any
    initialized pool or receipt tree addresses in `STATUS.md`.
-5. Change `deployment.status` to `deployed` only after the deploy command
+6. Change `deployment.status` to `deployed` only after the deploy command
    succeeds and the program can be fetched from devnet.
 
 Rollback:

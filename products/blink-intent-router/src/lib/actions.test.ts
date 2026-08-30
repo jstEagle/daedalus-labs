@@ -106,6 +106,7 @@ describe("Blink Intent Router actions", () => {
     expect(response.type).toBe("transaction");
     expect(transaction.feePayer?.toBase58()).toBe(account);
     expect(transaction.instructions.length).toBe(3);
+    expect(transaction.instructions[2]?.data.byteLength).toBe(58);
     expect(response.message).toContain("Preview route");
   });
 

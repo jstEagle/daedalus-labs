@@ -1,9 +1,10 @@
 # VeilCredit
 
-VeilCredit is a Solana devnet prototype for permissioned private-credit vaults.
-It models Token-2022 tranche mints, transfer-hook eligibility, confidential
-balance caveats, issuer asset approval, auditor disclosure, and repayment
-waterfall accounting.
+VeilCredit is a Next.js launch-candidate product surface for Solana
+permissioned private-credit vaults. It models Token-2022 tranche mints,
+transfer-hook eligibility, confidential balance caveats, issuer asset approval,
+auditor disclosure, operational launch gates, and repayment waterfall
+accounting.
 
 ## Local Setup
 
@@ -12,7 +13,12 @@ npm install
 npm run dev
 ```
 
-The app runs at `http://127.0.0.1:5173`.
+The app runs at `http://127.0.0.1:3000` by default.
+If that port is occupied, run Next.js on an alternate port, for example:
+
+```bash
+npm run dev -- --port 5188
+```
 
 ## Verification
 
@@ -24,6 +30,10 @@ npm run contract:build
 npm run devnet:check
 npm run test:smoke
 ```
+
+`npm run test:smoke` starts its own Next.js dev server on
+`http://127.0.0.1:5188` by default so it does not accidentally reuse another
+product's localhost service. Override with `VEILCREDIT_SMOKE_PORT` when needed.
 
 `npm run devnet:check` uses checked-in non-secret config from
 `config/vault.config.ts`. Private keypairs and RPC credentials must stay in
@@ -53,7 +63,9 @@ non-secret addresses and transaction signatures. Copy those values into
 
 ## Architecture
 
-- `src/` contains the React investor, issuer, and auditor workspace.
+- `src/app` contains the Next.js App Router shell and Tailwind theme.
+- `src/components` contains the launch-candidate workspace, wallet provider,
+  and customized shadcn-style primitives.
 - `config/vault.config.ts` contains non-secret pool, tranche, network, and
   address config.
 - `contracts/prototype/rwaVault.ts` contains deterministic TypeScript policy

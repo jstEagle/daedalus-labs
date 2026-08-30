@@ -15,8 +15,9 @@ const spline = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SentryNet Risk Oracle",
-  description: "Restaked risk oracle NCN prototype for Solana.",
+  title: "SentryNet | Restaked Risk Oracle",
+  description:
+    "A Solana risk oracle launch candidate for liquidation, reserve, and market-risk policy feeds.",
 };
 
 export default function RootLayout({
@@ -25,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${spline.variable}`}>
+    <html lang="en" className={`${inter.variable} ${spline.variable}`}>
+      <body>
         <WalletShell endpoint={sentryNetConfig.cluster.rpcUrl}>
           {children}
         </WalletShell>

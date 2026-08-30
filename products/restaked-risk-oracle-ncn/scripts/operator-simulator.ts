@@ -28,7 +28,13 @@ const votes = buildDemoVotes(
 );
 
 const reports = sentryNetConfig.feeds.map((feed) =>
-  aggregateVotes(feed, votes, sentryNetConfig.quorum, nowUnix),
+  aggregateVotes(
+    feed,
+    votes,
+    sentryNetConfig.quorum,
+    nowUnix,
+    sentryNetConfig.operators,
+  ),
 );
 
 console.log("SentryNet operator simulator");
@@ -43,6 +49,7 @@ for (const report of reports) {
       `value=${report.value}`,
       `severity=${report.severity}`,
       `votes=${report.votes.length}`,
+      `rejected=${report.rejectedVotes.length}`,
       `quorum=${report.quorumMet}`,
       `stale=${report.stale}`,
       `consumerAllowed=${shouldAllowConsumerAction(report)}`,
@@ -58,6 +65,7 @@ function parseScenario(value: string | undefined): ScenarioMode {
     "quorum_gap",
     "stale",
     "empty",
+    "invalid_evidence",
   ];
 
   if (!value) {

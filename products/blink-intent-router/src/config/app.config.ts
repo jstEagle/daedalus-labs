@@ -35,7 +35,7 @@ export const routerConfig: RouterConfig = {
   quoteTtlSeconds: deploymentDevnet.quoteTtlSeconds,
   priorityFeeMicroLamports: deploymentDevnet.priorityFeeMicroLamports,
   computeUnitLimit: deploymentDevnet.computeUnitLimit,
-  creatorFeeRecipient: "11111111111111111111111111111111",
+  creatorFeeRecipient: deploymentDevnet.creatorFeeRecipient,
   supportedTokens: [
     {
       symbol: "SOL",

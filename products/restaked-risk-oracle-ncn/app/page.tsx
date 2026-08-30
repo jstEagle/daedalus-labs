@@ -1,5 +1,5 @@
-import { RiskTerminal } from "@/components/RiskTerminal";
+import { SentryNetProductApp } from "@/components/SentryNetProductApp";
 
 export default function Home() {
-  return <RiskTerminal />;
+  return <SentryNetProductApp />;
 }

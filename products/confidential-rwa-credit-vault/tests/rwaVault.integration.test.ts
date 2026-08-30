@@ -5,6 +5,7 @@ import {
   evaluateTransferPolicy,
   getLaunchReadiness,
   getPoolSummary,
+  getTransactionReadiness,
   mockCredentials,
   token2022MintPlan,
 } from "../contracts/prototype/rwaVault";
@@ -127,6 +128,22 @@ describe("confidential RWA credit vault prototype", () => {
     expect(readiness.find((item) => item.label === "Wallet UX")?.state).toBe("ready");
     expect(readiness.find((item) => item.label === "Token-2022 mints")?.state).toBe("ready");
     expect(readiness.find((item) => item.label === "Transfer policy")?.state).toBe("prototype");
+  });
+
+  it("separates local intent signing from disabled devnet transaction submission", () => {
+    const readiness = getTransactionReadiness(vaultConfig);
+
+    expect(readiness.canStageIntent).toBe(true);
+    expect(readiness.canSubmitDevnetTransaction).toBe(false);
+    expect(readiness.missingComponents).toEqual([
+      "registry program",
+      "transfer-hook program",
+      "repayment waterfall program",
+      "repayment escrow",
+      "auditor view authority",
+    ]);
+    expect(readiness.blockerText).toMatch(/devnet transaction submission is disabled/i);
+    expect(readiness.blockerText).not.toMatch(/funding/i);
   });
 
   it("keeps non-secret devnet program configuration checked in", () => {

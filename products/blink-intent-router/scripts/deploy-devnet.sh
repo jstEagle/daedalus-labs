@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTRACT_DIR="$ROOT_DIR/contracts"
+DEVNET_RPC_URL="$(node -e "console.log(require('$ROOT_DIR/config/deployment.devnet.json').rpcUrl)")"
 export PATH="/Users/justus/.local/share/solana/install/active_release/bin:$PATH"
 
 if ! command -v anchor >/dev/null 2>&1; then
@@ -16,7 +17,7 @@ if ! command -v solana >/dev/null 2>&1; then
 fi
 
 cd "$CONTRACT_DIR"
-solana config set -ud
+solana config set --url "$DEVNET_RPC_URL"
 if [[ ! -f "${HOME}/.config/solana/id.json" ]]; then
   solana-keygen new --no-bip39-passphrase --outfile "${HOME}/.config/solana/id.json"
 fi
@@ -59,7 +60,7 @@ fi
 anchor build
 anchor keys sync
 anchor build
-anchor program deploy --program-name blink_intent_router --provider.cluster devnet
+anchor program deploy --program-name blink_intent_router --provider.cluster "$DEVNET_RPC_URL"
 anchor keys list
 
 echo "Update src/config/app.config.ts and config/deployment.devnet.json with the deployed program id and signature."

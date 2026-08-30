@@ -4,12 +4,16 @@ Updated: 2026-06-19
 
 ## Launch Readiness
 
-- Web app: Next.js app with Solana devnet wallet provider, demo-mode callout,
-  goal creation, deposit queueing, settlement, withdrawal, receipt-adapter, and
-  empty/loading/error/success states for the local flow.
+- Web app: fully remade as a polished Next.js + React + Tailwind product
+  surface with shadcn-style local primitives, GSAP motion, a product-specific
+  vault/compression visual asset, landing overview, saver dashboard, lifecycle
+  flow, compression adapter explainer, runbook, and deployment/status details.
 - Primary flow: create goal, mint deterministic compressed-receipt stub, queue a
   deposit as pending, settle pending deposits into available pooled accounting,
   and withdraw from settled balances.
+- Local inspection: app includes enough seeded data, status pills, disabled
+  controls, notices, receipt details, and launch checks to inspect the whole
+  product without live deployment.
 - Contract prototype: Anchor `micro_vaults` program covers pool initialization,
   goal creation, deposit queueing, per-goal settlement, and withdrawal
   accounting.
@@ -22,42 +26,52 @@ Updated: 2026-06-19
   initialize pool, create goal, queue deposit, settle batch, and withdraw. It
   refuses to request wallet signatures while `deployment.status` is
   `not_deployed`.
+- Wallet balance UX: connected wallets now show a devnet SOL balance check from
+  the configured RPC; disconnected users see an explicit demo state instead of
+  copy implying that wallet signing was prepared.
 - Compression path: adapter interface remains explicit. Stub mode is the default;
   Bubblegum mode now reports `not_configured` until a funded devnet Merkle tree
   address is recorded in config.
-- Docs: `README.md` now documents local commands, config ownership, devnet
-  deployment runbook, rollback, and compression follow-up.
+- Docs: `README.md` documents local commands, stack, config ownership, devnet
+  deployment runbook, rollback, and compression follow-up. `brand.md` captures
+  the working visual system.
 
 ## Changes In This Pass
 
-- Rotated checked-in program ID from
-  `FZm84an8Qxumds8yqdXovH9TytWkM5RNSs5gpscfrpYy` to
-  `FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa`, matching the local generated
-  deploy keypair address.
-- Added `deployment` and `compression.merkleTreeAddress` fields to checked-in
-  non-secret config.
-- Added `src/lib/program-instructions.ts` for PDA derivation and
-  Anchor-compatible transaction builders.
-- Wired the UI to submit wallet transactions only when config marks the program
-  deployed; otherwise it continues local demo accounting with explicit blocked
-  signing copy.
-- Added deterministic 32-byte receipt hash derivation for goal PDA seeds.
-- Improved Bubblegum adapter reporting so unconfigured tree/proof state is
-  visible instead of appearing like a live cNFT mint.
-- Added unit coverage for program ID reconciliation, PDA derivation,
-  instruction discriminators, and Bubblegum not-configured behavior.
-- Added product README/deployment runbook.
+- Rebuilt `src/components/pocketvault-app.tsx` into a multi-section launch
+  candidate: sticky nav, landing hero, saver dashboard, goal controls,
+  lifecycle cards, compression status, runbook, and launch readiness panel.
+- Added Tailwind v4 through `@tailwindcss/postcss`, replacing the old custom CSS
+  card page with tokenized Tailwind utilities in `src/app/styles.css`.
+- Added local shadcn-style primitives under `src/components/ui/` (`Button`,
+  `Input`, `Card`, `Badge`) plus `src/lib/utils.ts` and `components.json`.
+- Added GSAP hero entrance and dashboard state-change animations with
+  reduced-motion safeguards.
+- Added product-specific visual asset
+  `public/pocketvault-vault-system.svg`.
+- Added `brand.md` for future visual-system continuity.
+- Updated Playwright coverage for the launch shell, dashboard, receipt creation,
+  and deposit/settle/withdraw path.
+- Updated `README.md` to describe the new stack and visual-system ownership.
 
 ## Verified Locally
 
 From `products/compressed-micro-vaults`:
 
+- Local dev server: running at `http://127.0.0.1:3040`.
 - `npm run typecheck`: passed.
-- `npm test`: passed, 10 Vitest tests across 2 files.
+- `npm test`: passed, 12 Vitest tests across 2 files.
 - `npm run lint`: passed.
 - `npm run build`: passed, production Next.js build completed.
 - `npm run test:e2e`: passed, 4 Playwright flows across Chromium and mobile
   WebKit.
+- Browser smoke against `http://127.0.0.1:3040`: passed; title `PocketVault`,
+  hero content rendered, deposit notice appeared after click, no failed
+  resources, no console errors. Screenshot saved at
+  `test-results/pocketvault-launch-candidate.png`.
+- Fresh dev-server restart verification: stopped no unrelated services, started
+  `npm run dev` on `http://127.0.0.1:3040`, verified title `PocketVault`, hero
+  content, deposit interaction, no failed resources, and no console errors.
 - `npm audit --audit-level=critical`: failed; npm reports 21 vulnerabilities
   total, including 19 moderate, 1 high, and 1 critical. Reported chains include
   `next`/`postcss`, `vitest`/`vite`/`esbuild`, and Solana wallet dependencies
@@ -68,14 +82,22 @@ From `products/compressed-micro-vaults` contract commands:
 - `cargo fmt --manifest-path contracts/Cargo.toml --all -- --check`: passed.
 - `cargo test --manifest-path contracts/Cargo.toml`: passed, 3 host Rust tests;
   Anchor macro `unexpected cfg` warnings remain.
-- `cd contracts && anchor build`: passed without the previous program ID
-  mismatch. Warnings remain for `cdylib` + `lib`, Anchor/Solana `unexpected cfg`,
-  and undefined syscall post-processing warnings.
-- `npm run devnet:deploy`: reached `anchor deploy`, then failed because deployer
-  `DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq` has `0 SOL` on devnet.
-  Exact deploy error: `Account allocation failed: RPC response error -32002:
-  Transaction simulation failed: Attempt to debit an account but found no record
-  of a prior credit.`
+- `npm run devnet:balance`: passed; configured deployer
+  `DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq` showed `2.5003386 SOL` on
+  `https://solana-devnet.api.onfinality.io/public` before deployment attempts.
+- `npm run devnet:deploy`: `anchor build --ignore-keys` passed, then
+  `anchor program deploy` failed with `Detected sbpf_version required by the
+  executable which are not enabled`.
+- `cd contracts && anchor build --no-idl --ignore-keys -- --arch v1`: passed,
+  but retained undefined syscall post-processing warnings.
+- `cd contracts && anchor program deploy --provider.cluster
+  https://solana-devnet.api.onfinality.io/public --provider.wallet
+  /Users/justus/.config/solana/id.json --program-keypair
+  /Users/justus/Documents/Programming/daedalus-labs/products/compressed-micro-vaults/contracts/target/deploy/micro_vaults-keypair.json
+  -- --max-sign-attempts 20 --use-rpc`: failed with insufficient lamports after
+  prior allocation attempts: `Transfer: insufficient lamports 102094320, need
+  1365364080`.
+- `npm run devnet:airdrop`: failed because the devnet faucet was rate limited.
 
 ## Current Devnet State
 
@@ -85,17 +107,25 @@ From `products/compressed-micro-vaults` contract commands:
   `FquzzQ4acbjdD7VyHuwibho9sGDwcWPwgFvT5zxZafJa`.
 - Devnet deployer address used by script:
   `DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq`.
-- Devnet deployer balance observed by script: `0 SOL`.
+- Devnet deployer balance observed before deploy attempts:
+  `2.5003386 SOL`.
+- Devnet deployment attempts consumed or reserved balance; later deploy attempt
+  observed only `102094320` lamports available where `1365364080` lamports were
+  needed.
 - Devnet deployment: not completed.
 - Live cNFT receipts: not deployed or minted.
 - Live token transfers: not wired.
 
 ## Blockers
 
-- Fund the devnet deployer
-  `DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq`, then rerun
-  `npm run devnet:deploy` and record the deploy signature before changing
-  `deployment.status` to `deployed`.
+- Resolve devnet deploy compatibility for the current Agave/Solana CLI
+  `3.1.10`/Anchor `1.0.2` toolchain. Default `anchor build` produced an
+  executable requiring an SBF version not enabled on devnet; `--arch v1
+  --no-idl` built but still emitted undefined syscall warnings and could not be
+  fully deployed before the deployer balance was exhausted.
+- Restore enough spendable devnet SOL on deployer
+  `DDVtiUetxxks7LfFUxngLj1jD5huPxmJ9urNCVUKQpvq`; the faucet attempt was rate
+  limited.
 - Dependency audit is not clean: npm currently reports 21 findings, including 1
   high and 1 critical. These need resolution or explicit waiver before public
   launch.

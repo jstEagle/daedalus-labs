@@ -110,6 +110,36 @@ describe("PocketVault vertical flow", () => {
     );
   });
 
+  it("blocks settlement when no deposits are pending", () => {
+    const goal = createGoal({
+      owner: "DevnetOwner111111111111111111111111111111111",
+      title: "Emergency cash",
+      targetLamports: 1_000_000_000,
+      now: new Date("2026-06-19T00:00:00.000Z")
+    });
+
+    expect(() =>
+      settleBatch({ pooledLamports: 0, pendingBatchLamports: 0, goals: [goal] })
+    ).toThrow("This batch has no pending deposits to settle.");
+  });
+
+  it("does not allow negative pending batch accounting during settlement", () => {
+    const goal = {
+      ...createGoal({
+        owner: "DevnetOwner111111111111111111111111111111111",
+        title: "Emergency cash",
+        targetLamports: 1_000_000_000,
+        now: new Date("2026-06-19T00:00:00.000Z")
+      }),
+      pendingDepositLamports: 20_000,
+      status: "settling" as const
+    };
+
+    expect(() =>
+      settleBatch({ pooledLamports: 0, pendingBatchLamports: 10_000, goals: [goal] })
+    ).toThrow("Pending batch accounting is inconsistent.");
+  });
+
   it("does not hide an insufficient pooled vault balance", () => {
     const goal = {
       ...createGoal({

@@ -108,6 +108,12 @@ export function settleBatch(ledger: VaultLedger): VaultLedger {
     (sum, goal) => sum + (goal.status === "settling" ? goal.pendingDepositLamports : 0),
     0
   );
+  if (settlingLamports <= 0) {
+    throw new Error("This batch has no pending deposits to settle.");
+  }
+  if (ledger.pendingBatchLamports < settlingLamports) {
+    throw new Error("Pending batch accounting is inconsistent.");
+  }
 
   return {
     goals: ledger.goals.map((goal) =>

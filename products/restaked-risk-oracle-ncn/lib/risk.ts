@@ -31,12 +31,18 @@ export type RiskVote = {
   evidenceUri: string;
 };
 
+export type RejectedRiskVote = {
+  vote: RiskVote;
+  reason: string;
+};
+
 export type ConsensusReport = {
   feedId: string;
   slot: number;
   value: number;
   severity: Severity;
   votes: RiskVote[];
+  rejectedVotes: RejectedRiskVote[];
   quorumMet: boolean;
   stale: boolean;
   policyAction: string;
@@ -48,7 +54,13 @@ export type QuorumConfig = {
   staleAfterSeconds: number;
 };
 
-export type ScenarioMode = "nominal" | "breach" | "quorum_gap" | "stale" | "empty";
+export type ScenarioMode =
+  | "nominal"
+  | "breach"
+  | "quorum_gap"
+  | "stale"
+  | "empty"
+  | "invalid_evidence";
 
 export type ConsumerPolicyState = {
   allowed: boolean;
@@ -96,6 +108,10 @@ export function validateRiskConfig(
 
     if (operator.weight <= 0) {
       errors.push(`Operator ${operator.id} must have positive weight.`);
+    }
+
+    if (!isLikelyBase58PublicKey(operator.publicKey)) {
+      errors.push(`Operator ${operator.id} has an invalid public key.`);
     }
   }
 
@@ -151,13 +167,62 @@ export function normalizeFeedVotes(feedId: string, votes: RiskVote[]): RiskVote[
   );
 }
 
+export function validateRiskVotes(
+  feedId: string,
+  votes: RiskVote[],
+  operators: OperatorDefinition[],
+): { accepted: RiskVote[]; rejected: RejectedRiskVote[] } {
+  const authorizedOperators = new Set(operators.map((operator) => operator.id));
+  const accepted: RiskVote[] = [];
+  const rejected: RejectedRiskVote[] = [];
+
+  for (const vote of votes) {
+    if (vote.feedId !== feedId) {
+      continue;
+    }
+
+    if (!authorizedOperators.has(vote.operatorId)) {
+      rejected.push({
+        vote,
+        reason: "Signer is not authorized for this feed.",
+      });
+      continue;
+    }
+
+    if (vote.slot <= 0) {
+      rejected.push({
+        vote,
+        reason: "Observed slot must be greater than zero.",
+      });
+      continue;
+    }
+
+    if (vote.evidenceUri.trim().length === 0) {
+      rejected.push({
+        vote,
+        reason: "Evidence reference must not be empty.",
+      });
+      continue;
+    }
+
+    accepted.push(vote);
+  }
+
+  return { accepted, rejected };
+}
+
 export function aggregateVotes(
   feed: FeedDefinition,
   votes: RiskVote[],
   quorum: QuorumConfig,
   nowUnix: number,
+  operators: OperatorDefinition[] = [],
 ): ConsensusReport {
-  const feedVotes = normalizeFeedVotes(feed.id, votes);
+  const { accepted, rejected } =
+    operators.length > 0
+      ? validateRiskVotes(feed.id, votes, operators)
+      : { accepted: votes, rejected: [] };
+  const feedVotes = normalizeFeedVotes(feed.id, accepted);
   const latestVoteUnix = feedVotes.reduce(
     (latest, vote) => Math.max(latest, vote.observedAtUnix),
     0,
@@ -185,6 +250,7 @@ export function aggregateVotes(
     value,
     severity: classifySeverity(feed, value),
     votes: feedVotes,
+    rejectedVotes: rejected,
     quorumMet,
     stale,
     policyAction: feed.policyAction,
@@ -240,7 +306,7 @@ export function buildDemoVotes(
     return [];
   }
 
-  return feeds.flatMap((feed, feedIndex) => {
+  const demoVotes = feeds.flatMap((feed, feedIndex) => {
     const operatorCount =
       scenario === "quorum_gap"
         ? Math.max(0, sentryRequiredOperatorCount(operators.length) - 1)
@@ -265,8 +331,36 @@ export function buildDemoVotes(
       };
     });
   });
+
+  if (scenario !== "invalid_evidence" || feeds.length === 0) {
+    return demoVotes;
+  }
+
+  return [
+    ...demoVotes,
+    {
+      feedId: feeds[0].id,
+      operatorId: "op-unregistered",
+      slot: 279900001,
+      observedAtUnix: nowUnix,
+      value: feeds[0].thresholds.critical * 9,
+      evidenceUri: "ipfs://sentrynet/unregistered",
+    },
+    {
+      feedId: feeds[0].id,
+      operatorId: operators[0]?.id ?? "op-missing",
+      slot: 279900002,
+      observedAtUnix: nowUnix,
+      value: feeds[0].thresholds.critical * 9,
+      evidenceUri: "",
+    },
+  ];
 }
 
 function sentryRequiredOperatorCount(operatorCount: number): number {
   return Math.min(operatorCount, 3);
+}
+
+function isLikelyBase58PublicKey(value: string): boolean {
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
 }

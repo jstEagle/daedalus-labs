@@ -30,10 +30,10 @@ const feed: FeedDefinition = {
 
 const nowUnix = 1_820_000_000;
 const operators: OperatorDefinition[] = [
-  { id: "op-a", label: "Atlas", publicKey: "op-a111111111111111111111111111111111111", weight: 1 },
-  { id: "op-b", label: "Keystone", publicKey: "op-b11111111111111111111111111111111111", weight: 1 },
-  { id: "op-c", label: "Vector", publicKey: "op-c111111111111111111111111111111111111", weight: 1 },
-  { id: "op-d", label: "Nadir", publicKey: "op-d1111111111111111111111111111111111111", weight: 1 },
+  { id: "op-a", label: "Atlas", publicKey: "HN49ci1FeBVSydHT6TgvB6MaaziLPg4a47CFgXBcF7PZ", weight: 1 },
+  { id: "op-b", label: "Keystone", publicKey: "4pH2aXSFbrCGsLN6Dp6xKZu9GUMEq7No1NW8bfiMfZwn", weight: 1 },
+  { id: "op-c", label: "Vector", publicKey: "2SVEmE8LxNmV4VAQQFfQcU7bMK5VAgESBm4uE5iVA2BG", weight: 1 },
+  { id: "op-d", label: "Nadir", publicKey: "AqSi5ebFtji5i2aVWzzfxNaR5DDzErDt1L8vV5HA1c6b", weight: 1 },
 ];
 
 function vote(operatorId: string, value: number, observedAtUnix = nowUnix): RiskVote {
@@ -54,6 +54,7 @@ describe("risk quorum integration", () => {
       [vote("op-a", 2.8), vote("op-b", 3.2), vote("op-c", 3.1)],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(report.quorumMet).toBe(true);
@@ -79,6 +80,7 @@ describe("risk quorum integration", () => {
       ],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(normalizeFeedVotes(feed.id, report.votes)).toHaveLength(3);
@@ -93,6 +95,7 @@ describe("risk quorum integration", () => {
       [vote("op-a", 2.2), vote("op-b", 2.1)],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(report.quorumMet).toBe(false);
@@ -112,6 +115,7 @@ describe("risk quorum integration", () => {
       ],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(report.stale).toBe(true);
@@ -127,6 +131,7 @@ describe("risk quorum integration", () => {
       [vote("op-a", 6.5), vote("op-b", 6.1), vote("op-c", 6.2)],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(report.severity).toBe("breach");
@@ -142,6 +147,7 @@ describe("risk quorum integration", () => {
       [],
       { requiredVotes: 3, staleAfterSeconds: 300 },
       nowUnix,
+      operators,
     );
 
     expect(report.value).toBe(0);
@@ -158,30 +164,67 @@ describe("risk quorum integration", () => {
       buildDemoVotes([feed], operators, nowUnix, "breach"),
       quorum,
       nowUnix,
+      operators,
     );
     const quorumGapReport = aggregateVotes(
       feed,
       buildDemoVotes([feed], operators, nowUnix, "quorum_gap"),
       quorum,
       nowUnix,
+      operators,
     );
     const staleReport = aggregateVotes(
       feed,
       buildDemoVotes([feed], operators, nowUnix, "stale"),
       quorum,
       nowUnix,
+      operators,
     );
     const emptyReport = aggregateVotes(
       feed,
       buildDemoVotes([feed], operators, nowUnix, "empty"),
       quorum,
       nowUnix,
+      operators,
+    );
+    const evidenceReport = aggregateVotes(
+      feed,
+      buildDemoVotes([feed], operators, nowUnix, "invalid_evidence"),
+      quorum,
+      nowUnix,
+      operators,
     );
 
     expect(breachReport.severity).toBe("breach");
     expect(quorumGapReport.quorumMet).toBe(false);
     expect(staleReport.stale).toBe(true);
     expect(emptyReport.votes).toHaveLength(0);
+    expect(evidenceReport.rejectedVotes).toHaveLength(2);
+    expect(evidenceReport.quorumMet).toBe(true);
+  });
+
+  it("rejects unauthorized and evidence-empty votes before consensus math", () => {
+    const report = aggregateVotes(
+      feed,
+      [
+        vote("op-a", 2.1),
+        vote("op-b", 2.2),
+        vote("op-c", 2.3),
+        vote("op-x", 99),
+        { ...vote("op-d", 99), evidenceUri: "" },
+      ],
+      { requiredVotes: 3, staleAfterSeconds: 300 },
+      nowUnix,
+      operators,
+    );
+
+    expect(report.rejectedVotes.map((rejected) => rejected.reason)).toEqual([
+      "Signer is not authorized for this feed.",
+      "Evidence reference must not be empty.",
+    ]);
+    expect(report.value).toBe(2.2);
+    expect(report.severity).toBe("nominal");
+    expect(shouldAllowConsumerAction(report)).toBe(true);
   });
 
   it("validates quorum, operator, and threshold config before launch", () => {
@@ -199,7 +242,14 @@ describe("risk quorum integration", () => {
           thresholds: { warn: 9, critical: 3 },
         },
       ],
-      [operators[0], { ...operators[0], label: "Duplicate Atlas" }],
+      [
+        operators[0],
+        {
+          ...operators[0],
+          label: "Duplicate Atlas",
+          publicKey: "not-a-solana-public-key",
+        },
+      ],
       { requiredVotes: 3, staleAfterSeconds: 0 },
     );
 
@@ -211,6 +261,9 @@ describe("risk quorum integration", () => {
       "Quorum requires more votes than configured operators.",
     );
     expect(invalid.errors).toContain("Duplicate operator id: op-a.");
+    expect(invalid.errors).toContain(
+      "Operator op-a has an invalid public key.",
+    );
     expect(invalid.errors).toContain(
       "Feed SOL-USDC-DIVERGENCE warn threshold exceeds critical threshold.",
     );

@@ -1,0 +1,39 @@
+<svg width="1200" height="820" viewBox="0 0 1200 820" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="820" rx="36" fill="#F7F5EE"/>
+  <rect x="78" y="70" width="1044" height="680" rx="30" fill="#FCFBF6" stroke="#D9E2DF" stroke-width="2"/>
+  <path d="M160 590C290 492 344 528 458 418C575 305 673 322 789 222C886 138 966 154 1042 108" stroke="#1B7F6B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M165 622C304 554 384 612 504 500C623 389 705 406 830 314C916 251 981 259 1040 218" stroke="#EF6F6C" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 16"/>
+  <g filter="url(#shadow)">
+    <rect x="152" y="140" width="270" height="198" rx="24" fill="#17343A"/>
+    <rect x="178" y="170" width="218" height="138" rx="18" fill="#1B7F6B"/>
+    <rect x="218" y="210" width="138" height="18" rx="9" fill="#FCFBF6"/>
+    <circle cx="287" cy="262" r="31" fill="#F4B740"/>
+    <circle cx="287" cy="262" r="11" fill="#17343A"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="492" y="116" width="198" height="132" rx="20" fill="white" stroke="#D9E2DF" stroke-width="2"/>
+    <text x="522" y="161" fill="#667085" font-family="Inter, Arial" font-size="20" font-weight="700">Goal receipt</text>
+    <rect x="522" y="184" width="126" height="12" rx="6" fill="#EDF7F4"/>
+    <rect x="522" y="208" width="80" height="12" rx="6" fill="#F4B740"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="736" y="380" width="276" height="190" rx="24" fill="white" stroke="#D9E2DF" stroke-width="2"/>
+    <text x="772" y="430" fill="#17343A" font-family="Inter, Arial" font-size="24" font-weight="800">Compressed state</text>
+    <circle cx="796" cy="484" r="16" fill="#1B7F6B"/>
+    <circle cx="858" cy="484" r="16" fill="#F4B740"/>
+    <circle cx="920" cy="484" r="16" fill="#EF6F6C"/>
+    <path d="M812 484H842M874 484H904" stroke="#A9B8B3" stroke-width="3" stroke-linecap="round"/>
+    <rect x="772" y="524" width="180" height="12" rx="6" fill="#EDF7F4"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="300" y="500" width="270" height="150" rx="24" fill="white" stroke="#D9E2DF" stroke-width="2"/>
+    <text x="334" y="548" fill="#17343A" font-family="Inter, Arial" font-size="26" font-weight="800">Batch settle</text>
+    <rect x="334" y="580" width="168" height="18" rx="9" fill="#EDF7F4"/>
+    <rect x="334" y="580" width="112" height="18" rx="9" fill="#1B7F6B"/>
+  </g>
+  <defs>
+    <filter id="shadow" x="100" y="80" width="960" height="620" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#17343A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+</svg>

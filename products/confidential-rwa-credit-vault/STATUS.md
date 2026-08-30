@@ -4,9 +4,14 @@ Updated: 2026-06-19
 
 ## Current State
 
-- Working web app scaffolded with Vite, React, Solana wallet adapter, and a
-  pool dashboard for issuer, investor, auditor, transfer-policy, and waterfall
-  surfaces.
+- Web app migrated from Vite to Next.js App Router, React, Tailwind CSS, and a
+  customized shadcn-style component setup.
+- Product surface remade into a polished full workspace: landing/overview,
+  investor dashboard, issuer dashboard, auditor view, vault lifecycle and
+  waterfall visualization, confidential transfer-policy states,
+  docs/runbook, deployment config, and launch status details.
+- GSAP adds subtle hero entrance, workflow transition, transfer-policy pulse,
+  and waterfall state animations.
 - Product README and devnet deployment runbook now document local setup,
   verification, funding, Token-2022 mint deployment, evidence recording, and
   known launch risks.
@@ -30,22 +35,32 @@ Updated: 2026-06-19
 - Wallet UX now makes the disconnected, eligibility-blocked, and
   deployed-transaction-disabled states explicit before subscription intent
   signing.
+- Wallet dependencies are narrowed to direct Phantom and Solflare adapters
+  instead of the all-wallet adapter bundle, reducing unused wallet code and
+  removing the prior critical audit finding.
+- Local review URL for this pass: `http://127.0.0.1:5188`.
+- Dev server was reset and freshly restarted on `http://127.0.0.1:5188`.
 
 ## Verification
 
-- `npm install` completed and produced `package-lock.json`.
-- `npm run build` passes. Vite reports wallet-adapter dependency warnings for
-  browser-externalized `crypto`/`stream` modules and a large chunk warning.
-- `npm run test` passes 11 TypeScript integration tests.
+- `npm install` completed and updated `package-lock.json` for Next.js,
+  Tailwind CSS, GSAP, and the shadcn-style utility dependencies.
+- `npm run build` passes with Next.js 16.2.9 and prerenders `/`.
+- `npm run test` passes 12 TypeScript integration tests.
 - `npm run contract:test` passes 6 Rust/Anchor unit tests.
 - `npm run contract:build` passes. The current SBF toolchain emits undefined
   syscall warnings during post-processing, but the command exits successfully.
 - `npm run devnet:check` confirms devnet Token-2022 is executable at slot
-  `470478980`; the configured vault program ID is not executable on devnet yet.
+  `470484258`; the configured vault program ID is not executable on devnet yet.
 - `solana balance --url https://solana-devnet.api.onfinality.io/public
   --keypair .solana/veilcredit-devnet.json` reports `3.6234554 SOL` for payer
   `D2scCuEMPh62yvkWteyKmuJHNuJdEubJSjfBWJFJLXwK` after the failed Anchor deploy
   attempt and successful Token-2022 mint deployment.
+- `npm audit --audit-level=critical` passes with no critical findings after
+  replacing `@solana/wallet-adapter-wallets` with direct Phantom and Solflare
+  adapters. Remaining audit findings are 3 high and 18 moderate transitive
+  Solana/Next package issues; npm's available fixes require breaking dependency
+  changes, downgrades, or upstream package updates.
 - `anchor deploy --provider.cluster https://solana-devnet.api.onfinality.io/public
   --provider.wallet .solana/veilcredit-devnet.json` reached transaction
   simulation but failed before deployment with
@@ -57,9 +72,14 @@ Updated: 2026-06-19
 - `SOLANA_KEYPAIR_PATH=.solana/veilcredit-devnet.json npm run devnet:deploy`
   deployed the senior and junior Token-2022 prototype mints and wrote
   `deployments/devnet-latest.json`.
-- `npm run test:smoke` passes on desktop Chromium and Pixel 7 mobile projects.
-  The smoke test now scrolls mobile workflow controls into a tap-safe visual
-  position before clicking.
+- `npm run test:smoke` passes on desktop Chromium and Pixel 7 mobile projects
+  against local URL `http://127.0.0.1:5188`. The smoke test now verifies the
+  launch-candidate workspace, role switching, auditor attestation, launch-gated
+  devnet transaction state, and confirms the stale payer-funding blocker copy
+  is absent.
+- Fresh restart verification: `npm run dev -- --port 5188` started Next.js
+  successfully; Playwright loaded `/` with HTTP 200, found the expected hero
+  heading, and observed `0` console errors and `0` page errors.
 
 ## Commands
 
@@ -73,6 +93,13 @@ npm run contract:test
 npm run contract:build
 npm run devnet:check
 npm run test:smoke
+npm audit --audit-level=critical
+```
+
+If `3000` is occupied, run the local app on the verified alternate port:
+
+```bash
+npm run dev -- --port 5188
 ```
 
 Devnet mint deployment requires a funded payer keypair path as a secret-bearing
@@ -123,6 +150,9 @@ Solana cluster: devnet
   that extension on devnet.
 - Transfer hook and repayment escrow programs need Solana program IDs before
   tranche mints can enforce real movement rules.
+- The current product surface is mocked/config-driven for local inspection;
+  issuer approvals and auditor attestations are session-local until persistence
+  and onchain instructions are wired.
 
 ## Remaining Gaps
 
@@ -135,3 +165,5 @@ Solana cluster: devnet
 - Add document custody integration for offchain invoices and auditor report
   hashes.
 - Add investor onboarding persistence and issuer approval workflow.
+- Split the polished product surface into dedicated routes if the product needs
+  shareable deep links for issuer, investor, auditor, runbook, and status views.

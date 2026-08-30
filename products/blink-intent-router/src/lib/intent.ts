@@ -172,16 +172,22 @@ function roundQuote(value: number): number {
 }
 
 function stableHexHash(value: string): string {
-  let hashA = 0x811c9dc5;
-  let hashB = 0x01000193;
+  const seeds = [
+    0x811c9dc5, 0x01000193, 0x85ebca6b, 0xc2b2ae35,
+    0x27d4eb2f, 0x165667b1, 0xd3a2646c, 0xfd7046c5,
+  ];
+
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
-    hashA ^= code;
-    hashA = Math.imul(hashA, 0x01000193);
-    hashB ^= code + index;
-    hashB = Math.imul(hashB, 0x85ebca6b);
+    for (let seedIndex = 0; seedIndex < seeds.length; seedIndex += 1) {
+      const mixed = code + index + seedIndex * 131;
+      seeds[seedIndex] ^= mixed;
+      seeds[seedIndex] = Math.imul(seeds[seedIndex], 0x01000193 + seedIndex * 2);
+      seeds[seedIndex] ^= seeds[seedIndex] >>> 13;
+    }
   }
-  return `${toHex(hashA)}${toHex(hashB)}${toHex(hashA ^ hashB)}${toHex(Math.imul(hashA, hashB))}`;
+
+  return seeds.map(toHex).join("");
 }
 
 function toHex(value: number): string {

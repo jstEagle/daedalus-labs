@@ -40,6 +40,13 @@ export type LaunchReadinessItem = {
   detail: string;
 };
 
+export type TransactionReadiness = {
+  canStageIntent: boolean;
+  canSubmitDevnetTransaction: boolean;
+  missingComponents: string[];
+  blockerText: string;
+};
+
 export const mockCredentials: InvestorCredential[] = [
   {
     wallet: "F6j2UkVeil1111111111111111111111111111111",
@@ -218,6 +225,34 @@ export function getLaunchReadiness(config: VaultConfig): LaunchReadinessItem[] {
   ];
 }
 
+export function getTransactionReadiness(config: VaultConfig): TransactionReadiness {
+  const missingComponents = [
+    { label: "executable vault program", value: config.addresses.rwaVaultProgram },
+    { label: "registry program", value: config.addresses.registryProgram },
+    { label: "transfer-hook program", value: config.addresses.transferHookProgram },
+    { label: "repayment waterfall program", value: config.addresses.waterfallProgram },
+    { label: "senior tranche mint", value: config.addresses.seniorTrancheMint },
+    { label: "junior tranche mint", value: config.addresses.juniorTrancheMint },
+    { label: "repayment escrow", value: config.addresses.repaymentEscrow },
+    { label: "auditor view authority", value: config.addresses.auditorViewAuthority },
+  ]
+    .filter((component) => !component.value)
+    .map((component) => component.label);
+
+  const canSubmitDevnetTransaction = missingComponents.length === 0;
+
+  return {
+    canStageIntent: true,
+    canSubmitDevnetTransaction,
+    missingComponents,
+    blockerText: canSubmitDevnetTransaction
+      ? "All configured devnet components are present for transaction submission."
+      : `Devnet transaction submission is disabled until ${humanList(missingComponents)} ${
+          missingComponents.length === 1 ? "is" : "are"
+        } deployed and recorded.`,
+  };
+}
+
 export function token2022MintPlan(config: VaultConfig) {
   return config.tranches.map((tranche) => ({
     trancheId: tranche.id,
@@ -256,4 +291,10 @@ function poolNotionalCapUsd(pool: VaultConfig["pool"], tranches: VaultConfig["tr
   const trancheCap = tranches.reduce((sum, tranche) => sum + tranche.targetSizeUsd, 0);
   const impliedReserveMultiple = pool.reserveRatioBps === 0 ? 1 : 10_000 / pool.reserveRatioBps;
   return Math.max(trancheCap, 1_000_000 * impliedReserveMultiple);
+}
+
+function humanList(items: string[]) {
+  if (items.length === 0) return "no remaining components";
+  if (items.length === 1) return items[0];
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

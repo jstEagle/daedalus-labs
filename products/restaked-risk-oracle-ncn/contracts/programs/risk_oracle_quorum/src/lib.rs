@@ -362,4 +362,69 @@ mod tests {
         assert!(validate_vote_inputs(0, &[1; 32]).is_err());
         assert!(validate_vote_inputs(42, &[0; 32]).is_err());
     }
+
+    #[test]
+    fn upserts_operator_vote_and_recomputes_average() {
+        let operator = Pubkey::new_unique();
+        let other_operator = Pubkey::new_unique();
+        let mut votes = vec![OperatorVote {
+            operator,
+            value_bps: 300,
+            observed_slot: 42,
+            observed_at: 1_820_000_000,
+            evidence_hash: [1; 32],
+        }];
+
+        upsert_vote(
+            &mut votes,
+            OperatorVote {
+                operator,
+                value_bps: 450,
+                observed_slot: 43,
+                observed_at: 1_820_000_001,
+                evidence_hash: [2; 32],
+            },
+        )
+        .unwrap();
+        upsert_vote(
+            &mut votes,
+            OperatorVote {
+                operator: other_operator,
+                value_bps: 150,
+                observed_slot: 44,
+                observed_at: 1_820_000_002,
+                evidence_hash: [3; 32],
+            },
+        )
+        .unwrap();
+
+        assert_eq!(votes.len(), 2);
+        assert_eq!(votes[0].value_bps, 450);
+        assert_eq!(average_value(&votes), 300);
+    }
+
+    #[test]
+    fn rejects_vote_capacity_overflow() {
+        let mut votes = (0..16)
+            .map(|index| OperatorVote {
+                operator: Pubkey::new_unique(),
+                value_bps: 100 + index,
+                observed_slot: 42 + index as u64,
+                observed_at: 1_820_000_000 + index as i64,
+                evidence_hash: [1; 32],
+            })
+            .collect::<Vec<_>>();
+
+        assert!(upsert_vote(
+            &mut votes,
+            OperatorVote {
+                operator: Pubkey::new_unique(),
+                value_bps: 900,
+                observed_slot: 99,
+                observed_at: 1_820_000_099,
+                evidence_hash: [2; 32],
+            },
+        )
+        .is_err());
+    }
 }

@@ -1,17 +1,19 @@
 :root {
-  --primary: #234e52;
-  --accent: #d6a73a;
-  --secondary: #5b6cff;
-  --background: #f7f8f5;
-  --surface: #ffffff;
-  --score: #eef4f2;
-  --text: #1d2528;
-  --muted: #68767a;
-  --border: #d8e0de;
-  --success: #16875a;
-  --warning: #b7791f;
-  --danger: #c2410c;
-  --info: #2563eb;
+  color-scheme: dark;
+  /* Copy-Trading Credit — trader credit desk, graphite + emerald + gilt */
+  --primary: #25b07a;
+  --accent: #e3b341;
+  --secondary: #7c89ff;
+  --background: #0a0d0c;
+  --surface: #111615;
+  --score: #15201b;
+  --text: #eaf0ec;
+  --muted: #93a39c;
+  --border: #232b28;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --info: #60a5fa;
 }
 
 * {
@@ -20,9 +22,28 @@
 
 body {
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(880px 520px at 84% -10%, rgba(227, 179, 65, 0.12), transparent 58%),
+    radial-gradient(720px 460px at 6% 2%, rgba(37, 176, 122, 0.1), transparent 56%),
+    var(--background);
+  background-attachment: fixed;
   color: var(--text);
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(227, 179, 65, 0.3);
+  color: #1a1404;
+}
+
+*::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
 }
 
 button,
@@ -116,10 +137,11 @@ a {
 }
 
 .walletButton {
-  background: var(--text);
-  color: white;
+  background: linear-gradient(180deg, #f0c662, #d8a32f);
+  color: #1a1404;
   min-height: 40px;
   padding: 0 14px;
+  box-shadow: 0 0 0 1px rgba(227, 179, 65, 0.35), 0 10px 24px -14px rgba(227, 179, 65, 0.9);
 }
 
 .hero {
@@ -146,7 +168,7 @@ h1 {
 }
 
 .lede {
-  color: #3f4b4f;
+  color: var(--muted);
   font-size: 16px;
   line-height: 1.45;
   max-width: 680px;
@@ -200,7 +222,7 @@ h1 {
 }
 
 .stateTile.blocked {
-  border-color: #ead9ae;
+  border-color: rgba(251, 191, 36, 0.4);
 }
 
 .grid {
@@ -257,7 +279,7 @@ h1 {
 }
 
 .traderRow {
-  background: #fbfcfa;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--text);
@@ -289,22 +311,22 @@ h1 {
 }
 
 .risk.clear {
-  background: #e6f5ee;
+  background: rgba(52, 211, 153, 0.14);
   color: var(--success);
 }
 
 .risk.watch {
-  background: #fff4d9;
+  background: rgba(251, 191, 36, 0.14);
   color: var(--warning);
 }
 
 .risk.breached {
-  background: #fde9df;
+  background: rgba(251, 113, 133, 0.14);
   color: var(--danger);
 }
 
 .emptyState {
-  background: #fbfcfa;
+  background: rgba(255, 255, 255, 0.03);
   border: 1px dashed var(--border);
   border-radius: 4px;
   display: grid;
@@ -376,15 +398,15 @@ h1 {
 }
 
 .covenant.clear {
-  border-color: #b8dfcd;
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .covenant.watch {
-  border-color: #ead9ae;
+  border-color: rgba(251, 191, 36, 0.4);
 }
 
 .covenant.breach {
-  border-color: #efc2ad;
+  border-color: rgba(251, 113, 133, 0.4);
 }
 
 .covenant.loading {
@@ -421,7 +443,7 @@ h1 {
 
 .segmented,
 .trancheSwitch {
-  background: #eef4f2;
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   border-radius: 6px;
   display: grid;
@@ -453,9 +475,9 @@ h1 {
 
 .segmented button.active,
 .trancheSwitch button.active {
-  background: var(--surface);
-  color: var(--primary);
-  box-shadow: 0 1px 2px rgb(29 37 40 / 10%);
+  background: rgba(37, 176, 122, 0.16);
+  color: #6ee2b3;
+  box-shadow: inset 0 0 0 1px rgba(37, 176, 122, 0.35);
 }
 
 .status.idle,
@@ -466,12 +488,12 @@ h1 {
 }
 
 .status.error {
-  background: #fde9df;
+  background: rgba(251, 113, 133, 0.14);
   color: var(--danger);
 }
 
 .status.success {
-  background: #e6f5ee;
+  background: rgba(52, 211, 153, 0.14);
   color: var(--success);
 }
 
@@ -505,10 +527,11 @@ h1 {
 }
 
 .primary {
-  background: var(--primary);
-  color: white;
+  background: linear-gradient(180deg, #2fc78c, #1f9d6b);
+  color: #042017;
   min-height: 44px;
   width: 100%;
+  box-shadow: 0 0 0 1px rgba(37, 176, 122, 0.35), 0 12px 28px -14px rgba(37, 176, 122, 0.9);
 }
 
 .primary svg {

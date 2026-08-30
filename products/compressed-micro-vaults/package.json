@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "anchor:test": "cd contracts && anchor test --skip-local-validator",
     "devnet:airdrop": "tsx scripts/airdrop-devnet.ts",
+    "devnet:balance": "tsx scripts/check-devnet-balance.ts",
     "devnet:deploy": "tsx scripts/deploy-devnet.ts"
   },
   "dependencies": {
@@ -23,11 +24,17 @@
     "@solana/wallet-adapter-react": "^0.15.39",
     "@solana/wallet-adapter-react-ui": "^0.9.39",
     "@solana/web3.js": "^1.98.0",
+    "@tailwindcss/postcss": "4.3.1",
     "buffer": "6.0.3",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "gsap": "3.15.0",
     "lucide-react": "^0.468.0",
     "next": "^15.5.19",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "3.6.0",
+    "tailwindcss": "4.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
